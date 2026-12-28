@@ -71,6 +71,8 @@ stateDiagram-v2
 - 현재고와 원장을 집계하는 정합성 대사는 MyBatis SQL로 조회합니다.
 - Flyway가 스키마를 만들고 Hibernate `validate`가 엔티티 매핑과 스키마의 불일치를 검사합니다.
 
+도메인 모델과 로컬 DB 구성은 [설계 문서](DESIGN.md)에 정리했습니다.
+
 ## 기술 스택
 
 | 구분 | 기술 |
@@ -79,7 +81,7 @@ stateDiagram-v2
 | Backend | Spring Boot 3.5, Spring MVC, Spring Data JPA |
 | Query | Hibernate, MyBatis |
 | Database | PostgreSQL 16, Flyway |
-| Test | JUnit 5, AssertJ, MockMvc, Zonky Embedded PostgreSQL |
+| Test | JUnit 5, AssertJ, MockMvc, Zonky Embedded PostgreSQL, Vitest, Testing Library |
 | API Docs | springdoc-openapi, Swagger UI |
 | Frontend | React 18, TypeScript, Vite, TanStack Query, TanStack Table v8 |
 | Build / CI | Gradle Wrapper, GitHub Actions |
@@ -153,6 +155,8 @@ npm run build
 |---|---|---|
 | `POST` | `/api/products` | 상품과 초기 재고 등록 |
 | `GET` | `/api/products` | 상품 목록 조회 |
+| `GET` | `/api/products/{productId}` | 상품 단건 조회 |
+| `PUT` | `/api/products/{productId}` | 상품명과 사용 여부 수정 |
 | `GET` | `/api/stocks` | 현재고 목록 조회 |
 | `GET` | `/api/stock-ledgers` | 재고 거래 이력 조회 |
 | `POST` | `/api/orders` | 주문 생성 |

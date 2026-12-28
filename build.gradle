@@ -6,7 +6,7 @@ plugins {
 
 group = 'com.hwandevblog'
 version = '0.0.1-SNAPSHOT'
-description = 'Inventory deduction and return consistency toy project'
+description = 'Inventory deduction and return consistency project'
 
 java {
 	toolchain {
