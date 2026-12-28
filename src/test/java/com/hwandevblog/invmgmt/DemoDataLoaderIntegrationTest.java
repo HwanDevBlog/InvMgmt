@@ -7,9 +7,11 @@ import com.hwandevblog.invmgmt.product.ProductService;
 import com.hwandevblog.invmgmt.product.StockLedgerQueryService;
 import com.hwandevblog.invmgmt.reconciliation.StockReconciliationResponse;
 import com.hwandevblog.invmgmt.reconciliation.StockReconciliationService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +34,15 @@ class DemoDataLoaderIntegrationTest extends PostgresIntegrationTest {
 
     @Autowired
     private StockReconciliationService reconciliationService;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    // 다른 테스트가 공유 DB에 남긴 데이터와 관계없이 빈 상태에서 시작하며, 삭제는 테스트가 끝나면 롤백된다.
+    @BeforeEach
+    void startFromEmptyDatabase() {
+        jdbc.execute("truncate table products, stocks, purchase_orders, order_lines, stock_ledger, idempotency_keys");
+    }
 
     @Test
     void preservesExistingUserProductsWithoutAddingDemoData() {
