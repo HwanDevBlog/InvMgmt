@@ -16,7 +16,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
 });
 const movementLabels: Record<StockMovementType, string> = {
-  INITIAL: '초기 재고', RESERVE: '재고 예약', CANCEL: '예약 취소',
+  INITIAL: '초기 재고', RESERVE: '재고 예약', CANCEL: '주문 취소',
   EXPIRE: '예약 만료', RETURN: '반품', ADJUSTMENT: '재고 조정',
 };
 
