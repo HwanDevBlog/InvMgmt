@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public record ReturnOrderRequest(
-        @NotEmpty @Size(max = 100) List<@Valid Line> lines
+        @NotEmpty @Size(max = 100) List<@NotNull @Valid Line> lines
 ) {
     String canonicalIdentity() {
         // 항목 순서가 달라도 같은 반품 요청이면 동일한 멱등 요청으로 판단한다.

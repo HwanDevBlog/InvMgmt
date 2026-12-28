@@ -46,6 +46,14 @@ describe('StockPage', () => {
     );
   });
 
+  it('응답을 기다리는 동안 불러오는 중임을 표시한다', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+    renderWithQueryClient(<StockPage />);
+
+    expect(screen.getByRole('heading', { name: '재고 정보를 불러오는 중입니다' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
   it('API 오류가 발생하면 다시 불러오기 안내를 표시한다', async () => {
     vi.stubGlobal(
       'fetch',

@@ -122,6 +122,18 @@ class PurchaseOrderDomainTest {
     }
 
     @Test
+    void rejectsOverflowingReturnQuantityAfterPartialReturn() {
+        PurchaseOrder order = confirmedOrder("ORDER-011", 5);
+        OrderLine line = order.getLines().getFirst();
+        order.returnItem(line, 2);
+
+        assertThatThrownBy(() -> order.returnItem(line, Long.MAX_VALUE))
+                .isInstanceOf(BusinessConflictException.class)
+                .hasMessage("Return quantity exceeds remaining quantity");
+        assertThat(line.getReturnedQuantity()).isEqualTo(2);
+    }
+
+    @Test
     void rejectsReturnWhenOrderIsNotConfirmed() {
         PurchaseOrder order = PurchaseOrder.create("ORDER-010");
         order.addLine(Product.create("SKU-RETURN-002", "Return Product 2"), 5);

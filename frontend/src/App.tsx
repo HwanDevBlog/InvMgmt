@@ -13,7 +13,7 @@ const navigation: Array<{ key: PageKey; label: string }> = [
 
 const pageDescriptions: Record<PageKey, string> = {
   stocks: '상품별 현재 수량과 재고 상태를 확인합니다.',
-  ledgers: '예약, 취소, 반품으로 발생한 재고 변동을 추적합니다.',
+  ledgers: '예약, 예약 만료, 취소, 반품으로 발생한 재고 변동을 추적합니다.',
   orders: '주문별 처리 상태와 상품 수량 변화를 확인합니다.',
 };
 

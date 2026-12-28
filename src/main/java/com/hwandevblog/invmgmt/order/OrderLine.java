@@ -56,7 +56,8 @@ public class OrderLine {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Return quantity must be positive");
         }
-        if (returnedQuantity + quantity > this.quantity) {
+        // 덧셈은 큰 수량에서 넘칠 수 있어 남은 수량과 비교한다.
+        if (quantity > this.quantity - returnedQuantity) {
             throw new BusinessConflictException("Return quantity exceeds remaining quantity");
         }
         returnedQuantity += quantity;

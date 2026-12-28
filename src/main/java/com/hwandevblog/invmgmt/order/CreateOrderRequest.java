@@ -11,7 +11,7 @@ import java.util.List;
 
 public record CreateOrderRequest(
         @NotBlank @Size(max = 50) String orderNumber,
-        @NotEmpty List<@Valid Line> lines
+        @NotEmpty List<@NotNull @Valid Line> lines
 ) {
     public record Line(
             @NotNull @Positive Long productId,

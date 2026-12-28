@@ -187,6 +187,24 @@ describe('OrderPage', () => {
     }));
   });
 
+  it.each([
+    ['Insufficient stock', '재고가 부족해 예약할 수 없습니다.'],
+    ['Stock was changed by another request', '다른 요청이 재고를 먼저 변경했습니다.'],
+    ['Only created orders can be reserved', '현재 주문 상태에서 처리할 수 없습니다.'],
+  ])('예약이 거절된 이유를 구분해 안내한다: %s', async (detail, message) => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => url === '/api/orders'
+      ? { ok: true, json: async () => [{
+        id: 1, orderNumber: 'ORD-001', status: 'CREATED',
+        lines: [{ id: 10, productId: 1, sku: 'SKU-001', quantity: 2, returnedQuantity: 0 }],
+        createdAt: '2026-08-28T01:00:00Z', updatedAt: '2026-08-28T01:00:00Z',
+      }] } as Response
+      : { ok: false, status: 409, json: async () => ({ status: 409, detail }) } as Response));
+    renderWithQueryClient(<OrderPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'ORD-001 재고 예약' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(`ORD-001: ${message}`);
+  });
+
   it('요청 실패 후 재시도할 때 같은 멱등키를 사용한다', async () => {
     const order = {
       id: 1, orderNumber: 'ORD-001', status: 'CREATED',

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -73,6 +74,31 @@ class ProductApiIntegrationTest extends PostgresIntegrationTest {
 
         mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void updatesNameAndActiveOnlyWhenBothAreGiven() throws Exception {
+        mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sku\":\"UPD-001\",\"name\":\"Before\",\"initialQuantity\":4}"))
+                .andExpect(status().isCreated());
+        Long productId = jdbcTemplate.queryForObject(
+                "select id from products where sku = 'UPD-001'", Long.class);
+
+        // 사용 여부를 빠뜨린 요청이 상품을 사용 중지로 바꾸지 않아야 한다.
+        mockMvc.perform(put("/api/products/{productId}", productId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"After\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.active").exists());
+        mockMvc.perform(get("/api/products/{productId}", productId))
+                .andExpect(jsonPath("$.name").value("Before"))
+                .andExpect(jsonPath("$.active").value(true));
+
+        mockMvc.perform(put("/api/products/{productId}", productId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"After\",\"active\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("After"))
+                .andExpect(jsonPath("$.active").value(false))
+                .andExpect(jsonPath("$.stockQuantity").value(4));
     }
 
     @Test

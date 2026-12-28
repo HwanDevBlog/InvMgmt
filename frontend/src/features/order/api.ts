@@ -29,6 +29,16 @@ export async function createOrder(input: CreateOrderInput): Promise<Order> {
   return response.json() as Promise<Order>;
 }
 
+// 같은 409라도 재고 부족과 상태 충돌을 구분할 수 있도록 서버가 보낸 이유를 함께 전달한다.
+async function readDetail(response: Response): Promise<string | undefined> {
+  try {
+    const problem = await response.json() as { detail?: unknown };
+    return typeof problem.detail === 'string' ? problem.detail : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function postOrder(url: string, idempotencyKey: string, body?: unknown): Promise<Order> {
   const response = await fetch(url, {
     method: 'POST',
@@ -40,7 +50,7 @@ async function postOrder(url: string, idempotencyKey: string, body?: unknown): P
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) {
-    throw new ApiError('주문을 처리하지 못했습니다.', response.status);
+    throw new ApiError('주문을 처리하지 못했습니다.', response.status, await readDetail(response));
   }
   return response.json() as Promise<Order>;
 }

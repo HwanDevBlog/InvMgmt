@@ -29,6 +29,15 @@ const actionLabels: Record<OrderAction, string> = {
   reserve: '재고 예약', confirm: '주문 확정', expire: '예약 만료', cancel: '주문 취소',
 };
 
+const stockConflictMessages: Record<string, string> = {
+  'Insufficient stock': '재고가 부족해 예약할 수 없습니다. 재고 현황을 확인해 주세요.',
+  'Stock was changed by another request': '다른 요청이 재고를 먼저 변경했습니다. 다시 시도해 주세요.',
+};
+
+function conflictMessage(error: ApiError, fallback: string) {
+  return (error.detail && stockConflictMessages[error.detail]) || fallback;
+}
+
 function availableActions(order: Order): OrderAction[] {
   if (order.status === 'CREATED') return ['reserve'];
   if (order.status === 'RESERVED') return ['confirm', 'expire'];
@@ -136,8 +145,8 @@ export function OrderPage() {
       setActionMessage(null);
       if (error instanceof ApiError && error.status === 409) {
         retryKeys.current.delete(`${request.orderId}:${request.action}`);
-        void queryClient.invalidateQueries({ queryKey: ['orders'] });
-        setActionError(`${request.orderNumber}: 현재 주문 상태에서 처리할 수 없습니다. 목록을 확인해 주세요.`);
+        void invalidateOrderViews();
+        setActionError(`${request.orderNumber}: ${conflictMessage(error, '현재 주문 상태에서 처리할 수 없습니다. 목록을 확인해 주세요.')}`);
       } else {
         setActionError(`${request.orderNumber}: 처리에 실패했습니다. 다시 시도해 주세요.`);
       }
@@ -158,8 +167,8 @@ export function OrderPage() {
       setActionMessage(null);
       if (error instanceof ApiError && error.status === 409) {
         retryKeys.current.delete(request.keyId);
-        void queryClient.invalidateQueries({ queryKey: ['orders'] });
-        setActionError(`${request.orderNumber}: 상태 또는 반품 가능 수량이 변경되었습니다. 주문을 다시 확인해 주세요.`);
+        void invalidateOrderViews();
+        setActionError(`${request.orderNumber}: ${conflictMessage(error, '상태 또는 반품 가능 수량이 변경되었습니다. 주문을 다시 확인해 주세요.')}`);
       } else {
         setActionError(`${request.orderNumber}: 반품 처리에 실패했습니다. 다시 시도해 주세요.`);
       }

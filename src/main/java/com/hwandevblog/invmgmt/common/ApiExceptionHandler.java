@@ -19,9 +19,14 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
-    @ExceptionHandler({DuplicateResourceException.class, DataIntegrityViolationException.class})
-    ProblemDetail handleConflict(RuntimeException exception) {
+    @ExceptionHandler(DuplicateResourceException.class)
+    ProblemDetail handleDuplicate(DuplicateResourceException exception) {
         return problem(HttpStatus.CONFLICT, "A resource with the same business key already exists");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataIntegrity(DataIntegrityViolationException exception) {
+        return problem(HttpStatus.CONFLICT, "Request conflicts with existing data or constraints");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

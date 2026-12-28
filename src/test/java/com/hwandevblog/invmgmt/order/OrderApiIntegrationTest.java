@@ -4,6 +4,7 @@ import com.hwandevblog.invmgmt.PostgresIntegrationTest;
 import com.hwandevblog.invmgmt.product.CreateProductRequest;
 import com.hwandevblog.invmgmt.product.ProductResponse;
 import com.hwandevblog.invmgmt.product.ProductService;
+import com.hwandevblog.invmgmt.product.UpdateProductRequest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -594,6 +595,43 @@ class OrderApiIntegrationTest extends PostgresIntegrationTest {
         assertThat(orderService.get(order.id()).lines().getFirst().returnedQuantity()).isZero();
         assertThat(productService.get(product.id()).stockQuantity()).isEqualTo(5);
         assertThat(returnLedgerCount).isZero();
+    }
+
+    @Test
+    void rejectsNullLinesInOrderAndReturnRequests() throws Exception {
+        ProductResponse product = productService.create(
+                new CreateProductRequest("SKU-NULL-LINE", "Null Line Product", 10));
+        OrderResponse order = confirmedOrder("ORDER-NULL-LINE-001", product.id(), 1);
+
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orderNumber\":\"ORDER-NULL-LINE-002\",\"lines\":[null]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Request validation failed"));
+        mockMvc.perform(post("/api/orders/{orderId}/returns", order.id())
+                        .header("Idempotency-Key", "return-null-line-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lines\":[null]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Request validation failed"));
+    }
+
+    @Test
+    void rejectsOrderForInactiveProduct() throws Exception {
+        ProductResponse product = productService.create(
+                new CreateProductRequest("SKU-INACTIVE", "Inactive Product", 10));
+        productService.update(product.id(), new UpdateProductRequest("Inactive Product", false));
+
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "orderNumber": "ORDER-INACTIVE-001",
+                                  "lines": [{"productId": %d, "quantity": 1}]
+                                }
+                                """.formatted(product.id())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Inactive product cannot be ordered: SKU-INACTIVE"));
     }
 
     private OrderResponse confirmedOrder(String orderNumber, long productId, long quantity) {

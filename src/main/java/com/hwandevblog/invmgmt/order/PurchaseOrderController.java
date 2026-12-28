@@ -18,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
-@Tag(name = "주문", description = "주문의 생성, 예약, 확정, 취소와 반품을 처리합니다.")
+@Tag(name = "주문", description = "주문의 생성, 예약, 확정, 예약 만료, 취소, 반품을 처리합니다.")
 public class PurchaseOrderController {
 
     private final PurchaseOrderService orderService;

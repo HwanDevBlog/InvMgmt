@@ -66,10 +66,6 @@ public class IdempotencyRecord {
         return status;
     }
 
-    public Integer getResponseStatus() {
-        return responseStatus;
-    }
-
     public String getResponseBody() {
         return responseBody;
     }
